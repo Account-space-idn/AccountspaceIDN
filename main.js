@@ -65,7 +65,6 @@ var REVIEWS = [
     body:"Akunnya sesuai deskripsi, followers asli dan fitur affiliate-nya langsung aktif. Proses serah terima cepat, penjual ramah dan responsif. Recommended banget buat yang cari akun TikTok siap pakai!" }
 ];
 
-try { if (location.search.indexOf("fix=fira") > -1) { var fr = JSON.parse(localStorage.getItem("asi-review") || "{}"); fr.name = "fira cantik"; fr.product = "Akun Affiliate 1K Followers"; fr.followers = 1065; fr.price = 400000; fr.orderCode = "ASI-1STTJ83TPS4"; fr.method = "qris"; localStorage.setItem("asi-review", JSON.stringify(fr)); localStorage.setItem("asi-buyer-name", "fira cantik"); localStorage.setItem("asi-buyer-order", JSON.stringify({code:"ASI-1STTJ83TPS4",name:"fira cantik",total:400000,method:"qris",items:[{name:"Akun Affiliate 1K Followers",followers:1065,price:400000}]})); } } catch (e) {}
 try { var savedReview = JSON.parse(localStorage.getItem("asi-review") || "null"); var savedOrder = JSON.parse(localStorage.getItem("asi-buyer-order") || "null"); if (savedReview && savedReview.body) { if ((!savedReview.name || savedReview.name === "Pembeli") && savedOrder && savedOrder.name) savedReview.name = savedOrder.name; if (savedOrder && savedOrder.items && savedOrder.items[0]) { savedReview.product = savedOrder.items[0].name; savedReview.followers = savedOrder.items[0].followers; savedReview.price = savedOrder.items[0].price; savedReview.orderCode = savedOrder.code; savedReview.method = savedOrder.method; } localStorage.setItem("asi-review", JSON.stringify(savedReview)); REVIEWS.unshift(savedReview); } } catch (e) {}
 var BENEFITS = ["Akun 100% Aman","Followers Aktif","No Bot/Suntikan","Akun Affiliate & Non-Affiliate","Fitur LIVE Siap Pakai","Bisa Ganti Email, Nomor HP, dan Username"];
 
@@ -316,7 +315,7 @@ function homeView() {
   var steps = [
     ["1","Pilih akun & checkout","Masukkan akun ke keranjang, isi nama + WhatsApp, pilih metode pembayaran."],
     ["2","Bayar & kirim bukti","Transfer sesuai instruksi maksimal "+PAYMENT_WINDOW_MINUTES+" menit, lalu kirim bukti transfer ke WhatsApp penjual."],
-    ["3","Verifikasi & serah terima","Penjual memverifikasi pembayaran, akun jadi milikmu dan kamu dapat 1 stamp."]
+    ["3","Verifikasi & serah terima","Penjual memverifikasi pembayaran, akun jadi milikmu, ulas pembelianmu dan dapatkan 1 stamp."]
   ].map(function (s) {
     return '<li><span class="num">'+s[0]+'</span><span><span class="t">'+esc(s[1])+'</span><span class="d">'+esc(s[2])+'</span></span></li>';
   }).join("");
@@ -565,7 +564,7 @@ function confirmOrder() {
     total: items.reduce(function (s,p) { return s + p.price; }, 0),
     deadline: new Date(Date.now() + PAYMENT_WINDOW_MINUTES * 60000)
   };
-  try { localStorage.setItem("asi-buyer-name", name); localStorage.setItem("asi-buyer-items", JSON.stringify(items.map(function(p){return p.name;}))); localStorage.setItem("asi-buyer-order", JSON.stringify({code:state.order.code,name:name,total:state.order.total,method:state.order.method,items:items.map(function(p){return {name:p.name,followers:p.followers,price:p.price};})})); } catch (e) {}
+  try { localStorage.setItem("asi-buyer-name", name); localStorage.setItem("asi-buyer-wa", wa); localStorage.setItem("asi-buyer-items", JSON.stringify(items.map(function(p){return p.name;}))); localStorage.setItem("asi-buyer-order", JSON.stringify({code:state.order.code,name:name,total:state.order.total,method:state.order.method,items:items.map(function(p){return {name:p.name,followers:p.followers,price:p.price};})})); } catch (e) {}
   sendOrderToForm(state.order, items);
   state.cart = [];
   state.proofName = "";
@@ -896,6 +895,7 @@ function bindView() {
     if (buyerName.length < 2) { toast("Nama pembeli dari pembayaran belum ada."); return; }
     var boughtItems = []; try { boughtItems = JSON.parse(localStorage.getItem("asi-buyer-items") || "[]"); } catch (e) {}
     var savedOrder2 = null; try { savedOrder2 = JSON.parse(localStorage.getItem("asi-buyer-order") || "null"); } catch (e) {} var firstItem = savedOrder2 && savedOrder2.items && savedOrder2.items[0]; var review = { name: buyerName, rating: state.reviewRating, product: firstItem ? firstItem.name : (boughtItems[0] || "Pembelian ACCOUNT SPACE IDN"), followers: firstItem ? firstItem.followers : null, price: firstItem ? firstItem.price : null, orderCode: savedOrder2 ? savedOrder2.code : "", method: savedOrder2 ? savedOrder2.method : "", likes: 0, body: text };
+    try { var rb = new URLSearchParams(); rb.append("entry.1047800227", review.name); rb.append("entry.1900196798", localStorage.getItem("asi-buyer-wa") || ""); rb.append("entry.355317875", review.orderCode || ""); rb.append("entry.72716121", String(review.rating)); rb.append("entry.1038110830", review.body); rb.append("entry.425188292", review.product); fetch("https://docs.google.com/forms/d/e/1FAIpQLSfjvRdYXd_4oKvT2LnNiy3J6tG99ET-9dOkTdtVJ5sedrNxTQ/formResponse", {method:"POST",mode:"no-cors",keepalive:true,body:rb}).catch(function(){}); } catch (e) {}
     REVIEWS.unshift(review);
     try { localStorage.setItem("asi-review", JSON.stringify(review)); } catch (e) {}
     toast("Ulasan terkirim, langsung masuk daftar ulasan pembeli.");
