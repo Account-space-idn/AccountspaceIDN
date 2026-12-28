@@ -65,6 +65,7 @@ var REVIEWS = [
     body:"Akunnya sesuai deskripsi, followers asli dan fitur affiliate-nya langsung aktif. Proses serah terima cepat, penjual ramah dan responsif. Recommended banget buat yang cari akun TikTok siap pakai!" }
 ];
 
+try { var savedReview = JSON.parse(localStorage.getItem("asi-review") || "null"); if (savedReview && savedReview.body) REVIEWS.unshift(savedReview); } catch (e) {}
 var BENEFITS = ["Akun 100% Aman","Followers Aktif","No Bot/Suntikan","Akun Affiliate & Non-Affiliate","Fitur LIVE Siap Pakai","Bisa Ganti Email, Nomor HP, dan Username"];
 
 /* ---------- icons ---------- */
@@ -881,9 +882,12 @@ function bindView() {
     var text = document.getElementById("review-text").value.trim();
     if (!state.reviewRating) { toast("Pilih bintang dulu ya."); return; }
     if (text.length < 3) { toast("Ketik pesan ulasan kamu dulu ya."); return; }
-    var msg = "Halo ACCOUNT SPACE IDN, saya mau mengulas pembelian saya. Bintang: " + state.reviewRating + "/5. Ulasan: " + text;
-    window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
-    toast("Ulasan siap dikirim ke penjual lewat WhatsApp.");
+    if (localStorage.getItem("asi-review")) { toast("Kamu sudah mengulas, hanya bisa sekali ya."); return; }
+    var review = { name: "Pembeli", rating: state.reviewRating, product: "Pembelian ACCOUNT SPACE IDN", likes: 0, body: text };
+    REVIEWS.unshift(review);
+    try { localStorage.setItem("asi-review", JSON.stringify(review)); } catch (e) {}
+    toast("Ulasan terkirim, langsung masuk daftar ulasan pembeli.");
+    render();
   });
   var like = document.getElementById("like-review");
   if (like) like.addEventListener("click", function () { state.liked = true; render(); });
