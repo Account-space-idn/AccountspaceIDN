@@ -751,7 +751,7 @@ function reviewsView() {
     }).join("")+'</div>';
   }
 
-  var reviewForm = localStorage.getItem("asi-review") ? "" : '<section class="glass-card" style="padding:1rem;margin-bottom:1rem"><h3>Tulis Ulasan</h3>'
+  var reviewForm = (localStorage.getItem("asi-review") || !localStorage.getItem("asi-buyer-order")) ? "" : '<section class="glass-card" style="padding:1rem;margin-bottom:1rem"><h3>Tulis Ulasan</h3>'
     + '<p class="dim">Beri bintang dan ketik pesan ulasan kamu.</p>'
     + (function(){ try { var o=JSON.parse(localStorage.getItem("asi-buyer-order")||"null"); var it=o&&o.items&&o.items[0]; if(!it) return ""; return '<div style="border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin:.5rem 0"><span style="color:#16a34a;font-weight:800">\u2705 Pembayaran Berhasil</span><br><b>'+esc(it.name)+'</b>'+(it.name.indexOf("Followers")<0?'<br>'+num(it.followers)+' Followers':'')+'<br>'+esc(o.code)+' \u00B7 '+rp(it.price)+' \u00B7 '+esc((PAYMENT_METHODS.find(function(m){return m.id===o.method;})||{}).label||o.method)+'</div>'; } catch(e){ return ""; } })()
     + '<div style="font-size:34px;letter-spacing:6px;margin:.5rem 0">'
