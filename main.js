@@ -665,27 +665,19 @@ function startCountdown() {
 
 function stampView() {
   var dots = "";
-  for (var i = 0; i < 10; i++) dots += '<span class="stamp-dot">'+crownMini(false)+'</span>';
+  for (var i = 0; i < 9; i++) dots += '<span style="border:2px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.18);border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff">\u2606</span>';
+  dots += '<span style="border:2px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.18);border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:24px">\uD83C\uDF81</span>';
   var waLink = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(
     "Halo ACCOUNT SPACE IDN, saya mau cek stamp saya / klaim 1 akun gratis dari 10 stamp.");
-  return backBar("My Stamp", "Mengulas pembelian berhasil = 1 stamp. 10 stamp = 1 akun gratis!", "home")
-    + '<section class="stamp-card" aria-label="Kartu loyalty stamp">'
-    + '<span class="deco" style="right:1.5rem;top:1.25rem">'+sparkle(22)+'</span>'
-    + '<div class="stamp-head">'
-    + '<svg viewBox="0 0 64 40" style="width:3.5rem;filter:drop-shadow(0 3px 5px rgba(10,31,68,.3))" aria-hidden="true">'
-    + '<path d="M6 34 3 10l14 10L32 4l15 16 14-10-3 24z" fill="#f5b921" stroke="#d99a06" stroke-width="2" stroke-linejoin="round"/>'
-    + '<circle cx="32" cy="24" r="3.4" fill="#e11d48"/></svg>'
-    + '<h3>ACCOUNT SPACE IDN<br>LOYALTY STAMP</h3></div>'
-    + '<div class="stamp-grid" aria-label="Stamp terkumpul 0 dari 10">'+dots+'</div>'
-    + '<div class="stamp-status"><div><p class="a">Status Stamp</p><p class="b">0/10</p></div>'
-    + '<p class="c">10 stamp lagi menuju 1 akun gratis</p></div>'
-    + '<div class="progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="10" aria-label="Progress stamp"><div></div></div>'
-    + '<p class="stamp-reward">Kumpulkan 10 stamp dari ulasan pembelian berhasil, lalu dapatkan 1 akun gratis dari penjual — klaim melalui WhatsApp.</p>'
-    + '</section>'
-    + '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Belum diulas"><h3>Belum diulas</h3><p class="dim">Pembelian berhasil yang belum kamu ulas akan muncul di sini.</p><button type="button" class="btn-glossy full-btn" data-go="reviews">Saya mau mengulas</button><p class="dim" style="text-align:center;margin-top:.5rem">Ayo sekarang mengulas, langsung dapat 1 stamp</p></section>'
-    + '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Daftar pembelian"><h3>Daftar pembelian</h3><p class="dim">Kosong</p></section>'
+  return backBar("My Stamp", "Mengulas pembelian berhasil = 1 stamp", "home")
+    + '<section style="background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:24px;padding:22px" aria-label="Kartu loyalty stamp">'
+    + '<div style="font-size:30px;font-weight:900">\u2B50 My Stamp</div>'
+    + '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:22px 0">'+dots+'</div>'
+    + '<div style="font-size:22px;font-weight:800">0/10 stamp</div></section>'
+    + '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Belum diulas"><h3>\uD83D\uDCDD Belum diulas</h3><p class="dim">Pembelian berhasil yang belum kamu ulas akan muncul di sini.</p><button type="button" class="btn-glossy full-btn" data-go="reviews">Saya mau mengulas</button><p class="dim" style="text-align:center;margin-top:.5rem">Ayo sekarang mengulas, langsung dapat 1 stamp</p></section>'
+    + '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Daftar pembelian"><h3>\uD83E\uDDFE Daftar pembelian</h3><p class="dim">Kosong</p></section>'
     + '<a class="btn-wa" style="margin-top:1rem" href="'+waLink+'" target="_blank" rel="noreferrer">'
-    + icon(I.phone,20)+' Cek / Klaim Stamp via WhatsApp <span aria-hidden="true">→</span></a>'
+    + icon(I.phone,20)+' Cek / Klaim Stamp via WhatsApp <span aria-hidden="true">\u2192</span></a>'
     + '<p class="stamp-note">Stamp didapat setelah kamu mengulas pembelian yang sudah berhasil. Sebutkan nomor WhatsApp yang kamu pakai saat checkout supaya penjual bisa mengecek stamp kamu.</p>';
 }
 
