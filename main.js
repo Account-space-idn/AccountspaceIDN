@@ -65,7 +65,7 @@ var REVIEWS = [
     body:"Akunnya sesuai deskripsi, followers asli dan fitur affiliate-nya langsung aktif. Proses serah terima cepat, penjual ramah dan responsif. Recommended banget buat yang cari akun TikTok siap pakai!" }
 ];
 
-try { var savedReview = JSON.parse(localStorage.getItem("asi-review") || "null"); if (savedReview && savedReview.body) REVIEWS.unshift(savedReview); } catch (e) {}
+try { var savedReview = JSON.parse(localStorage.getItem("asi-review") || "null"); var savedOrder = JSON.parse(localStorage.getItem("asi-buyer-order") || "null"); if (savedReview && savedReview.body) { if ((!savedReview.name || savedReview.name === "Pembeli") && savedOrder && savedOrder.name) savedReview.name = savedOrder.name; if (savedOrder && savedOrder.items && savedOrder.items[0]) { savedReview.product = savedOrder.items[0].name; savedReview.followers = savedOrder.items[0].followers; savedReview.price = savedOrder.items[0].price; savedReview.orderCode = savedOrder.code; savedReview.method = savedOrder.method; } localStorage.setItem("asi-review", JSON.stringify(savedReview)); REVIEWS.unshift(savedReview); } } catch (e) {}
 var BENEFITS = ["Akun 100% Aman","Followers Aktif","No Bot/Suntikan","Akun Affiliate & Non-Affiliate","Fitur LIVE Siap Pakai","Bisa Ganti Email, Nomor HP, dan Username"];
 
 /* ---------- icons ---------- */
@@ -564,7 +564,7 @@ function confirmOrder() {
     total: items.reduce(function (s,p) { return s + p.price; }, 0),
     deadline: new Date(Date.now() + PAYMENT_WINDOW_MINUTES * 60000)
   };
-  try { localStorage.setItem("asi-buyer-name", name); localStorage.setItem("asi-buyer-items", JSON.stringify(items.map(function(p){return p.name;}))); } catch (e) {}
+  try { localStorage.setItem("asi-buyer-name", name); localStorage.setItem("asi-buyer-items", JSON.stringify(items.map(function(p){return p.name;}))); localStorage.setItem("asi-buyer-order", JSON.stringify({code:state.order.code,name:name,total:state.order.total,method:state.order.method,items:items.map(function(p){return {name:p.name,followers:p.followers,price:p.price};})})); } catch (e) {}
   sendOrderToForm(state.order, items);
   state.cart = [];
   state.proofName = "";
@@ -681,7 +681,7 @@ function stampView() {
     + '<div style="font-size:22px;font-weight:800">'+stampCount+'/10 stamp</div></section>'
     + (myReview ? "" : '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Belum diulas"><h3>\uD83D\uDCDD Belum diulas</h3><p class="dim">Pembelian berhasil yang belum kamu ulas akan muncul di sini.</p><button type="button" class="btn-glossy full-btn" data-go="reviews">Saya mau mengulas</button><p class="dim" style="text-align:center;margin-top:.5rem">Ayo sekarang mengulas, langsung dapat 1 stamp</p></section>')
     + '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Daftar pembelian"><h3>\uD83E\uDDFE Daftar pembelian</h3>'
-    + (myReview ? '<p><b>'+esc(myReview.product)+'</b><br><span style="color:#16a34a;font-weight:800">Mendapatkan 1 stamp</span></p>' : '<p class="dim">Kosong</p>')
+    + (myReview ? '<p><span style="color:#16a34a;font-weight:800">\u2705 Pembayaran Berhasil</span><br><b>'+esc(myReview.product)+'</b>'+(myReview.followers?'<br>'+num(myReview.followers)+' Followers':'')+(myReview.orderCode?'<br>'+esc(myReview.orderCode):'')+(myReview.price?' \u00B7 '+rp(myReview.price):'')+(myReview.method?' \u00B7 '+esc((PAYMENT_METHODS.find(function(m){return m.id===myReview.method;})||{}).label||myReview.method):'')+'<br><span style="color:#16a34a;font-weight:800">Mendapatkan 1 stamp</span></p>' : '<p class="dim">Kosong</p>')
     + '</section>'
     + '<a class="btn-wa" style="margin-top:1rem" href="'+waLink+'" target="_blank" rel="noreferrer">'
     + icon(I.phone,20)+' Cek / Klaim Stamp via WhatsApp <span aria-hidden="true">\u2192</span></a>'
@@ -891,7 +891,7 @@ function bindView() {
     var buyerName = localStorage.getItem("asi-buyer-name") || "";
     if (buyerName.length < 2) { toast("Nama pembeli dari pembayaran belum ada."); return; }
     var boughtItems = []; try { boughtItems = JSON.parse(localStorage.getItem("asi-buyer-items") || "[]"); } catch (e) {}
-    var review = { name: buyerName, rating: state.reviewRating, product: boughtItems[0] || "Pembelian ACCOUNT SPACE IDN", likes: 0, body: text };
+    var savedOrder2 = null; try { savedOrder2 = JSON.parse(localStorage.getItem("asi-buyer-order") || "null"); } catch (e) {} var firstItem = savedOrder2 && savedOrder2.items && savedOrder2.items[0]; var review = { name: buyerName, rating: state.reviewRating, product: firstItem ? firstItem.name : (boughtItems[0] || "Pembelian ACCOUNT SPACE IDN"), followers: firstItem ? firstItem.followers : null, price: firstItem ? firstItem.price : null, orderCode: savedOrder2 ? savedOrder2.code : "", method: savedOrder2 ? savedOrder2.method : "", likes: 0, body: text };
     REVIEWS.unshift(review);
     try { localStorage.setItem("asi-review", JSON.stringify(review)); } catch (e) {}
     toast("Ulasan terkirim, langsung masuk daftar ulasan pembeli.");
