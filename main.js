@@ -691,10 +691,10 @@ function reviewsView() {
     var c = REVIEWS.filter(function (r) { return r.rating === star; }).length;
     return { star: star, pct: total ? Math.round((c / total) * 100) : 0 };
   });
-  var pinned = REVIEWS.filter(function (r) { return r.rating === 5; })[0] || null;
+  var pinned = null;
   var pinnedShown = pinned && (state.reviewFilter === 0 || state.reviewFilter === pinned.rating);
   var list = REVIEWS.filter(function (r) {
-    return r !== pinned && (state.reviewFilter === 0 || r.rating === state.reviewFilter);
+    return state.reviewFilter === 0 || r.rating === state.reviewFilter;
   });
 
   var distHtml = dist.map(function (d) {
@@ -744,7 +744,7 @@ function reviewsView() {
     }).join("")+'</div>';
   }
 
-  var reviewForm = '<section class="glass-card" style="padding:1rem;margin-bottom:1rem"><h3>Tulis Ulasan</h3>'
+  var reviewForm = localStorage.getItem("asi-review") ? "" : '<section class="glass-card" style="padding:1rem;margin-bottom:1rem"><h3>Tulis Ulasan</h3>'
     + '<p class="dim">Beri bintang dan ketik pesan ulasan kamu.</p>'
     + '<div style="font-size:34px;letter-spacing:6px;margin:.5rem 0">'
     + [1,2,3,4,5].map(function(n){ return '<button type="button" data-review-star="'+n+'" aria-label="Beri '+n+' bintang" style="background:none;border:0;font-size:34px;cursor:pointer;color:'+(state.reviewRating>=n?'#f5b921':'#cbd5e1')+'">\u2605</button>'; }).join("")
