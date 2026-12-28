@@ -152,6 +152,7 @@ var state = {
   proofUrl: null,
   catalog: { query:"", filter:"all", sort:"default" },
   reviewFilter: 0,
+  reviewRating: 0,
   liked: false,
   specOpen: true
 };
@@ -741,7 +742,14 @@ function reviewsView() {
     }).join("")+'</div>';
   }
 
-  return '<div class="reviews-kicker"><span class="star-ic">'+icon(I.star,18,true,0)+'</span> Ulasan Pembeli</div>'
+  var reviewForm = '<section class="glass-card" style="padding:1rem;margin-bottom:1rem"><h3>Tulis Ulasan</h3>'
+    + '<p class="dim">Beri bintang dan ketik pesan ulasan kamu.</p>'
+    + '<div style="font-size:34px;letter-spacing:6px;margin:.5rem 0">'
+    + [1,2,3,4,5].map(function(n){ return '<button type="button" data-review-star="'+n+'" aria-label="Beri '+n+' bintang" style="background:none;border:0;font-size:34px;cursor:pointer;color:'+(state.reviewRating>=n?'#f5b921':'#cbd5e1')+'">\u2605</button>'; }).join("")
+    + '</div>'
+    + '<textarea id="review-text" class="input-field" rows="4" placeholder="Ketik pesan ulasan kamu di sini..." aria-label="Pesan ulasan" style="width:100%;box-sizing:border-box"></textarea>'
+    + '<button type="button" class="btn-glossy full-btn" id="submit-review" style="margin-top:.75rem">Kirim Ulasan</button></section>';
+    return reviewForm + '<div class="reviews-kicker"><span class="star-ic">'+icon(I.star,18,true,0)+'</span> Ulasan Pembeli</div>'
     + '<h2 class="reviews-title">Ulasan Pembeli</h2>'
     + '<p class="reviews-sub">Testimoni nyata dari pembeli kami <span class="heart">'+icon(I.heart,15,true,0)+'</span></p>'
     + '<section class="glass-card rating-summary" aria-label="Ringkasan rating">'
@@ -865,6 +873,18 @@ function bindView() {
     });
   }
 
+  document.querySelectorAll("[data-review-star]").forEach(function (b) {
+    b.addEventListener("click", function () { state.reviewRating = parseInt(b.getAttribute("data-review-star"),10)||0; var t=document.getElementById("review-text"); var v=t?t.value:""; render(); var t2=document.getElementById("review-text"); if(t2) t2.value=v; });
+  });
+  var submitReview = document.getElementById("submit-review");
+  if (submitReview) submitReview.addEventListener("click", function () {
+    var text = document.getElementById("review-text").value.trim();
+    if (!state.reviewRating) { toast("Pilih bintang dulu ya."); return; }
+    if (text.length < 3) { toast("Ketik pesan ulasan kamu dulu ya."); return; }
+    var msg = "Halo ACCOUNT SPACE IDN, saya mau mengulas pembelian saya. Bintang: " + state.reviewRating + "/5. Ulasan: " + text;
+    window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
+    toast("Ulasan siap dikirim ke penjual lewat WhatsApp.");
+  });
   var like = document.getElementById("like-review");
   if (like) like.addEventListener("click", function () { state.liked = true; render(); });
 }
