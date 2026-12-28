@@ -564,6 +564,7 @@ function confirmOrder() {
     total: items.reduce(function (s,p) { return s + p.price; }, 0),
     deadline: new Date(Date.now() + PAYMENT_WINDOW_MINUTES * 60000)
   };
+  try { localStorage.setItem("asi-buyer-name", name); } catch (e) {}
   sendOrderToForm(state.order, items);
   state.cart = [];
   state.proofName = "";
@@ -748,6 +749,7 @@ function reviewsView() {
     + '<div style="font-size:34px;letter-spacing:6px;margin:.5rem 0">'
     + [1,2,3,4,5].map(function(n){ return '<button type="button" data-review-star="'+n+'" aria-label="Beri '+n+' bintang" style="background:none;border:0;font-size:34px;cursor:pointer;color:'+(state.reviewRating>=n?'#f5b921':'#cbd5e1')+'">\u2605</button>'; }).join("")
     + '</div>'
+    + '<input id="review-name" class="input-field" placeholder="Nama kamu pas beli akun" aria-label="Nama pembeli" style="width:100%;box-sizing:border-box;margin-bottom:.5rem" value="'+esc(localStorage.getItem("asi-buyer-name")||"")+'">'
     + '<textarea id="review-text" class="input-field" rows="4" placeholder="Ketik pesan ulasan kamu di sini..." aria-label="Pesan ulasan" style="width:100%;box-sizing:border-box"></textarea>'
     + '<button type="button" class="btn-glossy full-btn" id="submit-review" style="margin-top:.75rem">Kirim Ulasan</button></section>';
     return reviewForm + '<div class="reviews-kicker"><span class="star-ic">'+icon(I.star,18,true,0)+'</span> Ulasan Pembeli</div>'
@@ -883,7 +885,9 @@ function bindView() {
     if (!state.reviewRating) { toast("Pilih bintang dulu ya."); return; }
     if (text.length < 3) { toast("Ketik pesan ulasan kamu dulu ya."); return; }
     if (localStorage.getItem("asi-review")) { toast("Kamu sudah mengulas, hanya bisa sekali ya."); return; }
-    var review = { name: "Pembeli", rating: state.reviewRating, product: "Pembelian ACCOUNT SPACE IDN", likes: 0, body: text };
+    var buyerName = document.getElementById("review-name").value.trim();
+    if (buyerName.length < 2) { toast("Isi nama kamu pas beli akun dulu ya."); return; }
+    var review = { name: buyerName, rating: state.reviewRating, product: "Pembelian ACCOUNT SPACE IDN", likes: 0, body: text };
     REVIEWS.unshift(review);
     try { localStorage.setItem("asi-review", JSON.stringify(review)); } catch (e) {}
     toast("Ulasan terkirim, langsung masuk daftar ulasan pembeli.");
