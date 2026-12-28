@@ -61,6 +61,8 @@ function instructionsFor(methodId, total) {
 }
 
 var REVIEWS = [
+  { name:"Nanicu", rating:5, product:"Akun Affiliate 9K", likes:0,
+    body:"Terbaik" },
   { name:"Sarah", rating:5, product:"Akun Affiliate 4.795 Followers", likes:0,
     body:"Akunnya sesuai deskripsi, followers asli dan fitur affiliate-nya langsung aktif. Proses serah terima cepat, penjual ramah dan responsif. Recommended banget buat yang cari akun TikTok siap pakai!" }
 ];
