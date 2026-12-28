@@ -670,6 +670,9 @@ function stampView() {
   var dots = "";
   var myReview = null; try { myReview = JSON.parse(localStorage.getItem("asi-review") || "null"); } catch (e) {}
   var stampCount = myReview ? 1 : 0;
+  var myOrder = null; try { myOrder = JSON.parse(localStorage.getItem("asi-buyer-order") || "null"); } catch (e) {}
+  var orderItem = myOrder && myOrder.items && myOrder.items[0];
+  var orderDetail = orderItem ? '<p><span style="color:#16a34a;font-weight:800">\u2705 Pembayaran Berhasil</span><br><b>'+esc(orderItem.name)+'</b><br>'+num(orderItem.followers)+' Followers<br>'+esc(myOrder.code)+' \u00B7 '+rp(orderItem.price)+' \u00B7 '+esc((PAYMENT_METHODS.find(function(m){return m.id===myOrder.method;})||{}).label||myOrder.method)+'</p>' : '<p class="dim">Pembelian berhasil yang belum kamu ulas akan muncul di sini.</p>';
   for (var i = 0; i < 9; i++) dots += '<span style="border:2px dashed rgba(255,255,255,.75);background:'+(i<stampCount?'#f5b921':'rgba(255,255,255,.18)')+';border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff">'+(i<stampCount?'\u2605':'\u2606')+'</span>';
   dots += '<span style="border:2px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.18);border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:24px">\uD83C\uDF81</span>';
   var waLink = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(
@@ -679,7 +682,7 @@ function stampView() {
     + '<div style="font-size:30px;font-weight:900">\u2B50 My Stamp</div>'
     + '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:22px 0">'+dots+'</div>'
     + '<div style="font-size:22px;font-weight:800">'+stampCount+'/10 stamp</div></section>'
-    + (myReview ? "" : '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Belum diulas"><h3>\uD83D\uDCDD Belum diulas</h3><p class="dim">Pembelian berhasil yang belum kamu ulas akan muncul di sini.</p><button type="button" class="btn-glossy full-btn" data-go="reviews">Saya mau mengulas</button><p class="dim" style="text-align:center;margin-top:.5rem">Ayo sekarang mengulas, langsung dapat 1 stamp</p></section>')
+    + (myReview ? "" : '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Belum diulas"><h3>\uD83D\uDCDD Belum diulas</h3>'+orderDetail+'<button type="button" class="btn-glossy full-btn" data-go="reviews">Saya mau mengulas</button><p class="dim" style="text-align:center;margin-top:.5rem">Ayo sekarang mengulas, langsung dapat 1 stamp</p></section>')
     + '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Daftar pembelian"><h3>\uD83E\uDDFE Daftar pembelian</h3>'
     + (myReview ? '<p><span style="color:#16a34a;font-weight:800">\u2705 Pembayaran Berhasil</span><br><b>'+esc(myReview.product)+'</b>'+(myReview.followers?'<br>'+num(myReview.followers)+' Followers':'')+(myReview.orderCode?'<br>'+esc(myReview.orderCode):'')+(myReview.price?' \u00B7 '+rp(myReview.price):'')+(myReview.method?' \u00B7 '+esc((PAYMENT_METHODS.find(function(m){return m.id===myReview.method;})||{}).label||myReview.method):'')+'<br><span style="color:#16a34a;font-weight:800">Mendapatkan 1 stamp</span></p>' : '<p class="dim">Kosong</p>')
     + '</section>'
