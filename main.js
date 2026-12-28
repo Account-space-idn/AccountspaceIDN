@@ -564,7 +564,7 @@ function confirmOrder() {
     total: items.reduce(function (s,p) { return s + p.price; }, 0),
     deadline: new Date(Date.now() + PAYMENT_WINDOW_MINUTES * 60000)
   };
-  try { localStorage.setItem("asi-buyer-name", name); } catch (e) {}
+  try { localStorage.setItem("asi-buyer-name", name); localStorage.setItem("asi-buyer-items", JSON.stringify(items.map(function(p){return p.name;}))); } catch (e) {}
   sendOrderToForm(state.order, items);
   state.cart = [];
   state.proofName = "";
@@ -668,7 +668,9 @@ function startCountdown() {
 
 function stampView() {
   var dots = "";
-  for (var i = 0; i < 9; i++) dots += '<span style="border:2px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.18);border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff">\u2606</span>';
+  var myReview = null; try { myReview = JSON.parse(localStorage.getItem("asi-review") || "null"); } catch (e) {}
+  var stampCount = myReview ? 1 : 0;
+  for (var i = 0; i < 9; i++) dots += '<span style="border:2px dashed rgba(255,255,255,.75);background:'+(i<stampCount?'#f5b921':'rgba(255,255,255,.18)')+';border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff">'+(i<stampCount?'\u2605':'\u2606')+'</span>';
   dots += '<span style="border:2px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.18);border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:24px">\uD83C\uDF81</span>';
   var waLink = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(
     "Halo ACCOUNT SPACE IDN, saya mau cek stamp saya / klaim 1 akun gratis dari 10 stamp.");
@@ -676,9 +678,11 @@ function stampView() {
     + '<section style="background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:24px;padding:22px" aria-label="Kartu loyalty stamp">'
     + '<div style="font-size:30px;font-weight:900">\u2B50 My Stamp</div>'
     + '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:22px 0">'+dots+'</div>'
-    + '<div style="font-size:22px;font-weight:800">0/10 stamp</div></section>'
-    + '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Belum diulas"><h3>\uD83D\uDCDD Belum diulas</h3><p class="dim">Pembelian berhasil yang belum kamu ulas akan muncul di sini.</p><button type="button" class="btn-glossy full-btn" data-go="reviews">Saya mau mengulas</button><p class="dim" style="text-align:center;margin-top:.5rem">Ayo sekarang mengulas, langsung dapat 1 stamp</p></section>'
-    + '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Daftar pembelian"><h3>\uD83E\uDDFE Daftar pembelian</h3><p class="dim">Kosong</p></section>'
+    + '<div style="font-size:22px;font-weight:800">'+stampCount+'/10 stamp</div></section>'
+    + (myReview ? "" : '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Belum diulas"><h3>\uD83D\uDCDD Belum diulas</h3><p class="dim">Pembelian berhasil yang belum kamu ulas akan muncul di sini.</p><button type="button" class="btn-glossy full-btn" data-go="reviews">Saya mau mengulas</button><p class="dim" style="text-align:center;margin-top:.5rem">Ayo sekarang mengulas, langsung dapat 1 stamp</p></section>')
+    + '<section class="glass-card" style="margin-top:1rem;padding:1rem" aria-label="Daftar pembelian"><h3>\uD83E\uDDFE Daftar pembelian</h3>'
+    + (myReview ? '<p><b>'+esc(myReview.product)+'</b><br><span style="color:#16a34a;font-weight:800">Mendapatkan 1 stamp</span></p>' : '<p class="dim">Kosong</p>')
+    + '</section>'
     + '<a class="btn-wa" style="margin-top:1rem" href="'+waLink+'" target="_blank" rel="noreferrer">'
     + icon(I.phone,20)+' Cek / Klaim Stamp via WhatsApp <span aria-hidden="true">\u2192</span></a>'
     + '<p class="stamp-note">Stamp didapat setelah kamu mengulas pembelian yang sudah berhasil. Sebutkan nomor WhatsApp yang kamu pakai saat checkout supaya penjual bisa mengecek stamp kamu.</p>';
@@ -749,7 +753,6 @@ function reviewsView() {
     + '<div style="font-size:34px;letter-spacing:6px;margin:.5rem 0">'
     + [1,2,3,4,5].map(function(n){ return '<button type="button" data-review-star="'+n+'" aria-label="Beri '+n+' bintang" style="background:none;border:0;font-size:34px;cursor:pointer;color:'+(state.reviewRating>=n?'#f5b921':'#cbd5e1')+'">\u2605</button>'; }).join("")
     + '</div>'
-    + '<input id="review-name" class="input-field" placeholder="Nama kamu pas beli akun" aria-label="Nama pembeli" style="width:100%;box-sizing:border-box;margin-bottom:.5rem" value="'+esc(localStorage.getItem("asi-buyer-name")||"")+'">'
     + '<textarea id="review-text" class="input-field" rows="4" placeholder="Ketik pesan ulasan kamu di sini..." aria-label="Pesan ulasan" style="width:100%;box-sizing:border-box"></textarea>'
     + '<button type="button" class="btn-glossy full-btn" id="submit-review" style="margin-top:.75rem">Kirim Ulasan</button></section>';
     return reviewForm + '<div class="reviews-kicker"><span class="star-ic">'+icon(I.star,18,true,0)+'</span> Ulasan Pembeli</div>'
@@ -885,9 +888,10 @@ function bindView() {
     if (!state.reviewRating) { toast("Pilih bintang dulu ya."); return; }
     if (text.length < 3) { toast("Ketik pesan ulasan kamu dulu ya."); return; }
     if (localStorage.getItem("asi-review")) { toast("Kamu sudah mengulas, hanya bisa sekali ya."); return; }
-    var buyerName = document.getElementById("review-name").value.trim();
-    if (buyerName.length < 2) { toast("Isi nama kamu pas beli akun dulu ya."); return; }
-    var review = { name: buyerName, rating: state.reviewRating, product: "Pembelian ACCOUNT SPACE IDN", likes: 0, body: text };
+    var buyerName = localStorage.getItem("asi-buyer-name") || "";
+    if (buyerName.length < 2) { toast("Nama pembeli dari pembayaran belum ada."); return; }
+    var boughtItems = []; try { boughtItems = JSON.parse(localStorage.getItem("asi-buyer-items") || "[]"); } catch (e) {}
+    var review = { name: buyerName, rating: state.reviewRating, product: boughtItems[0] || "Pembelian ACCOUNT SPACE IDN", likes: 0, body: text };
     REVIEWS.unshift(review);
     try { localStorage.setItem("asi-review", JSON.stringify(review)); } catch (e) {}
     toast("Ulasan terkirim, langsung masuk daftar ulasan pembeli.");
